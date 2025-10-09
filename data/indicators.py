@@ -151,9 +151,9 @@ class TechnicalIndicators:
 
 
 def process_csv_file(input_path: str,
-                     output_path: Optional[str] = None,
-                     ema_periods: List[int] = [12, 144, 169],
-                     rsi_period: int = 14) -> pd.DataFrame:
+                     output_path: Optional[str],
+                     ema_periods: List[int],
+                     rsi_period: int) -> pd.DataFrame:
     """
     处理CSV文件，添加技术指标
 
@@ -208,12 +208,12 @@ def main():
     script_dir = os.path.dirname(os.path.abspath(__file__))
 
     # 默认输入文件路径
-    input_file = os.path.join(script_dir, "XAUUSD_5min.csv")
+    input_file = os.path.join(script_dir, "XAUUSD_5min_20250919_20251010.csv")
 
     # 检查文件是否存在
     if not os.path.exists(input_file):
         print(f"错误: 找不到数据文件 {input_file}")
-        print("请先运行 data_fetcher.py 获取数据")
+        print("请先运行 data_fetcher. py 获取数据")
         return None
 
     # 处理数据
@@ -221,10 +221,12 @@ def main():
     print("XAUUSD 技术指标计算")
     print("=" * 60)
 
+    # example 
     result = process_csv_file(
         input_path=input_file,
-        ema_periods=[12, 144, 169],  # EMA 12, 144, 169
-        rsi_period=14                 # RSI 14
+        output_path=None,
+        ema_periods=[12, 144, 169],  
+        rsi_period=14  
     )
 
     return result

@@ -11,14 +11,15 @@ import warnings
 import os
 from typing import Optional, Tuple, Dict
 from dotenv import load_dotenv
+from config import TWELVEDATA_DATA_CONFIG
 
 # 加载 .env 文件中的环境变量
 load_dotenv()
 
 warnings.filterwarnings('ignore')
 
-class XAUUSDDataFetcher:
-    """XAUUSD数据获取器"""
+class DataFetcher:
+    """数据获取器"""
 
     def __init__(self, api_key: Optional[str] = None):
         """
@@ -29,8 +30,8 @@ class XAUUSDDataFetcher:
         """
         self.data_dir = os.path.dirname(os.path.abspath(__file__))
 
-        # 获取API key：优先使用传入参数，其次环境变量
-        self.api_key = api_key or os.getenv('TWELVE_DATA_API_KEY')
+        # Get API key from environment variable
+        self.api_key = api_key 
 
         if self.api_key:
             self.td_client = TDClient(apikey=self.api_key)
@@ -39,11 +40,11 @@ class XAUUSDDataFetcher:
             print("警告: 未设置 Twelve Data API key，请通过构造函数传入或设置环境变量 TWELVE_DATA_API_KEY")
         
     def fetch_twelvedata_data(self,
-                             symbol: str = "XAU/USD",  # 黄金兑美元
-                             interval: str = "5min",   # 5分钟间隔
-                             outputsize: int = 5000,   # 输出数据点数
-                             start_date: Optional[str] = None,  # 开始日期 YYYY-MM-DD
-                             end_date: Optional[str] = None     # 结束日期 YYYY-MM-DD
+                             symbol: str = TWELVEDATA_DATA_CONFIG["symbol"],  # 黄金兑美元
+                             interval: str = TWELVEDATA_DATA_CONFIG["interval"],   # 5分钟间隔
+                             outputsize: int = TWELVEDATA_DATA_CONFIG["outputsize"],   # 输出数据点数
+                             start_date: Optional[str] = TWELVEDATA_DATA_CONFIG["start_date"],  # 开始日期 YYYY-MM-DD
+                             end_date: Optional[str] = TWELVEDATA_DATA_CONFIG["end_date"]     # 结束日期 YYYY-MM-DD
                              ) -> Optional[pd.DataFrame]:
         """
         使用 Twelve Data API 获取黄金数据
@@ -226,19 +227,28 @@ class XAUUSDDataFetcher:
             
         return data
     
-    def save_data(self, data: pd.DataFrame, filename: str = "XAUUSD_5min.csv") -> str:
+    def save_data(self, data: pd.DataFrame, filename: Optional[str] = None) -> str:
         """
         保存数据到CSV文件
-        
+
         Args:
             data: 要保存的数据
-            filename: 文件名
-            
+            filename: 文件名（可选），如果不提供则自动根据时间戳范围生成
+
         Returns:
             保存的文件路径
         """
+        # 如果未提供文件名，根据时间戳范围自动生成
+        if filename is None:
+            if 'timestamp' in data.columns and len(data) > 0:
+                start_date = data['timestamp'].min().strftime('%Y%m%d')
+                end_date = data['timestamp'].max().strftime('%Y%m%d')
+                filename = f"{TWELVEDATA_DATA_CONFIG['symbol']}_{TWELVEDATA_DATA_CONFIG['interval']}_{start_date}_{end_date}.csv"
+            else:
+                filename = f"{TWELVEDATA_DATA_CONFIG['symbol']}_{TWELVEDATA_DATA_CONFIG['interval']}.csv"
+
         filepath = os.path.join(self.data_dir, filename)
-        
+
         try:
             data.to_csv(filepath, index=False)
             print(f"数据已保存到: {filepath}")
@@ -252,7 +262,7 @@ def main():
     """主函数示例"""
     # 从环境变量或参数获取API key
     # 也可以直接传入: fetcher = XAUUSDDataFetcher(api_key="your_api_key_here")
-    fetcher = XAUUSDDataFetcher()
+    fetcher = DataFetcher()
 
     # 尝试多个数据源配置
     # Twelve Data API 参数说明:

@@ -9,6 +9,7 @@ import matplotlib.pyplot as plt
 from typing import Optional, List, Tuple
 import os
 import warnings
+import config
 
 warnings.filterwarnings('ignore')
 
@@ -74,7 +75,7 @@ class ChartVisualizer:
         return style
 
     def plot_candlestick(self,
-                        title: str = "XAUUSD 5-Min Chart",
+                        title: str = f"{config.TWELVEDATA_DATA_CONFIG['symbol']} {config.TWELVEDATA_DATA_CONFIG['interval']} Chart",
                         figsize: Tuple[int, int] = (16, 9),
                         show_volume: bool = False):
         """
@@ -99,7 +100,7 @@ class ChartVisualizer:
         )
 
     def plot_with_indicators(self,
-                            title: str = "XAUUSD 5-Min Chart with Indicators",
+                            title: str = f"{config.TWELVEDATA_DATA_CONFIG['symbol']} {config.TWELVEDATA_DATA_CONFIG['interval']} Chart with Indicators",
                             figsize: Tuple[int, int] = (16, 10),
                             save_path: Optional[str] = None,
                             show: bool = True):
@@ -117,50 +118,31 @@ class ChartVisualizer:
         # 准备添加的指标线条
         addplot_list = []
 
-        # 添加 EMA 12 (蓝色)
-        if 'ema_12' in self.data_clean.columns:
-            addplot_list.append(
-                mpf.make_addplot(
-                    self.data_clean['ema_12'],
-                    color='#2196F3',     # 蓝色
-                    width=1.5,
-                    label='EMA 12'
+        # 循环添加所有配置的 EMA 线
+        for period in config.INDICATORS_CONFIG['ema_periods']:
+            ema_col = f'ema_{period}'
+            if ema_col in self.data_clean.columns:
+                color = config.INDICATORS_CONFIG['ema_colors'].get(period, '#808080')  # 默认灰色
+                addplot_list.append(
+                    mpf.make_addplot(
+                        self.data_clean[ema_col],
+                        color=color,
+                        width=1.5,
+                        label=f'EMA {period}'
+                    )
                 )
-            )
-
-        # 添加 EMA 144 (黄色)
-        if 'ema_144' in self.data_clean.columns:
-            addplot_list.append(
-                mpf.make_addplot(
-                    self.data_clean['ema_144'],
-                    color='#FFC107',     # 黄色
-                    width=1.5,
-                    label='EMA 144'
-                )
-            )
-
-        # 添加 EMA 169 (橙黄色，与EMA144稍有区分)
-        if 'ema_169' in self.data_clean.columns:
-            addplot_list.append(
-                mpf.make_addplot(
-                    self.data_clean['ema_169'],
-                    color='#FF9800',     # 橙黄色
-                    width=1.5,
-                    label='EMA 169'
-                )
-            )
 
         # 添加 RSI 到下方子图 (panel=1)
-        if 'rsi_14' in self.data_clean.columns:
+        if f'rsi_{config.INDICATORS_CONFIG["rsi_period"]}' in self.data_clean.columns:
             addplot_list.append(
                 mpf.make_addplot(
-                    self.data_clean['rsi_14'],
+                    self.data_clean[f'rsi_{config.INDICATORS_CONFIG["rsi_period"]}'],
                     panel=1,             # 放在第二个面板（下方）
                     color='#9C27B0',     # 紫色
                     width=1.5,
                     ylabel='RSI',
                     ylim=(0, 100),       # RSI范围 0-100
-                    label='RSI 14'
+                    label=f'RSI {config.INDICATORS_CONFIG["rsi_period"]}'
                 )
             )
 
@@ -199,7 +181,7 @@ class ChartVisualizer:
             ylabel='Price (USD)',
             addplot=addplot_list if addplot_list else None,
             figsize=figsize,
-            panel_ratios=(3, 1) if 'rsi_14' in self.data_clean.columns else (1,),  # 主图:RSI = 3:1
+            panel_ratios=(3, 1) if f'rsi_{config.INDICATORS_CONFIG["rsi_period"]}' in self.data_clean.columns else (1,),  # 主图:RSI = 3:1
             tight_layout=True,
             returnfig=True,
             volume=False  # 不显示成交量（因为外汇数据volume为0）
@@ -207,7 +189,7 @@ class ChartVisualizer:
 
         # 添加图例
         if addplot_list:
-            axes[0].legend(['EMA 12', 'EMA 144', 'EMA 169'], loc='upper left', fontsize=10)
+            axes[0].legend([f'EMA {period}' for period in config.INDICATORS_CONFIG['ema_periods']], loc='upper left', fontsize=10)
 
         # 保存图表
         if save_path:
@@ -283,18 +265,23 @@ def plot_from_csv(csv_path: str,
 def main():
     """主函数示例"""
     import sys
+    import glob
 
     # 获取当前脚本所在目录
     script_dir = os.path.dirname(os.path.abspath(__file__))
 
-    # 输入文件路径（带指标的数据）
-    input_file = os.path.join(script_dir, "XAUUSD_5min_with_indicators.csv")
+    # 自动查找最新的带指标的数据文件
+    pattern = os.path.join(script_dir, "*_with_indicators.csv")
+    matching_files = glob.glob(pattern)
 
-    # 检查文件是否存在
-    if not os.path.exists(input_file):
-        print(f"错误: 找不到数据文件 {input_file}")
+    if not matching_files:
+        print(f"错误: 找不到符合模式 '*_with_indicators.csv' 的数据文件")
         print("请先运行 indicators.py 生成带指标的数据")
         return
+
+    # 使用最新修改的文件
+    input_file = max(matching_files, key=os.path.getmtime)
+    print(f"使用数据文件: {os.path.basename(input_file)}")
 
     # 输出文件路径
     output_file = os.path.join(script_dir, "XAUUSD_chart.png")
