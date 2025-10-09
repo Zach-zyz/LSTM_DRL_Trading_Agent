@@ -260,8 +260,8 @@ def main():
     # - interval: 时间间隔 (1min, 5min, 15min, 30min, 1h, 1day等)
     # - outputsize: 返回数据点数量，最多5000
     data_sources = [
+        {"source": "twelvedata", "symbol": "XAU/USD", "interval": "5min", "outputsize": 5000},
         {"source": "twelvedata", "symbol": "XAU/USD", "interval": "5min", "outputsize": 500},
-        {"source": "twelvedata", "symbol": "XAU/USD", "interval": "5min", "outputsize": 200},
         {"source": "twelvedata", "symbol": "XAU/USD", "interval": "15min", "outputsize": 500},
         {"source": "twelvedata", "symbol": "XAU/USD", "interval": "1h", "outputsize": 500},
     ]
