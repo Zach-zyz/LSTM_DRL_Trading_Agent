@@ -1,0 +1,26 @@
+finrl:
+  tickers: ["RKLB", "ABSI", "RXRX", "EOSE", "TSLA"]
+  initial_capital: 1000.0  # Giving it a bit more room than $331 to simulate "what if I had started with $1000"
+  start_date: "2023-01-01" # Good recent window to capture current market dynamics
+  end_date: ""             # Use today
+  split_date: "2025-09-01" # Recent split for train/test
+  time_interval: "1D"
+  transaction_cost_pct: 0.001
+  reward_scaling: 1.0
+  indicators: 
+    - "macd"
+    - "rsi"
+    - "cci"
+    - "dx"
+    - "close_30_sma"
+    - "close_60_sma"
+
+env:
+  reward_type: "day_trader" # Focusing on percentage growth for small accounts is usually better
+  # or try "risk_adjusted" if you want to be safer
+
+train:
+  total_timesteps: 100000
+  policy: "MlpPolicy"
+  ent_coef: 0.02
+  learning_rate: 0.0002

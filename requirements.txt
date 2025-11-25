@@ -1,0 +1,44 @@
+# Core
+numpy>=1.24,<3
+pandas>=2.0,<3
+matplotlib>=3.7,<4
+jupyter>=1.0
+ipykernel>=6.25
+PyYAML>=6.0
+
+# Data
+yfinance>=0.2.40
+requests>=2.31
+
+# Indicators (choose either or both)
+pandas-ta>=0.3.14b0
+ta>=0.11.0
+
+# Optional: install TA-Lib C library first (e.g., `brew install ta-lib`)
+# TA-Lib Python bindings:
+# TA-Lib>=0.4.28
+
+############################################################
+# IMPORTANT: Choose ONE RL stack per environment to avoid conflicts
+#
+# A) Custom stack (uses Gymnasium + SB3 v2)
+#    Recommended when running your quant.envs.TradingEnv
+#    Create a separate env and install:
+# gymnasium>=0.29,<1
+# stable-baselines3[extra]>=2.3.0
+# shimmy>=1.3.0
+# tensorboard>=2.14.0
+#
+# B) FinRL stack (uses classic Gym + SB3 v1)
+#    Recommended when running FinRL (StockTradingEnv/DRLAgent)
+#    Create a separate env and install:
+# finrl>=0.3.6
+# gym==0.21.0
+# stable-baselines3==1.8.0
+# torch>=1.11,<2.2
+# tensorboard>=2.14.0
+#
+# Notes:
+# - Do NOT mix A and B in the same environment.
+# - If you need both, create two conda envs (e.g., quant and finrl).
+############################################################

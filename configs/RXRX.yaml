@@ -1,0 +1,25 @@
+finrl:
+  tickers: ["RXRX"]
+  initial_capital: 1000.0
+  start_date: "2023-01-01"
+  end_date: ""          # today
+  split_date: "2024-07-01"  # 比如：23年上半年train，之后test
+  time_interval: "1D"
+  transaction_cost_pct: 0.001
+  reward_scaling: 1.0
+  indicators:
+    - "macd"
+    - "rsi"
+    - "cci"
+    - "dx"
+    - "close_30_sma"
+    - "close_60_sma"
+
+env:
+  reward_type: "day_trader"
+
+train:
+  total_timesteps: 100000
+  policy: "MlpPolicy"
+  ent_coef: 0.02
+  learning_rate: 0.0002

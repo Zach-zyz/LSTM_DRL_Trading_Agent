@@ -1,0 +1,21 @@
+finrl:
+  tickers: ["SPY"]
+  start_date: "2019-10-01"
+  end_date: ""        # empty -> use today at runtime
+  split_date: "2022-01-01"
+  time_interval: "1D"
+  initial_capital: 100000
+  transaction_cost_pct: 0.001
+  reward_scaling: 1.0
+  indicators: ["macd", "rsi", "cci", "dx", "close_30_sma", "close_60_sma"]
+
+train:
+  total_timesteps: 200000
+  policy: "MlpPolicy"
+
+env:
+  reward_type: "downside_penalty"
+  reward_params:
+    penalty: 3.0
+
+

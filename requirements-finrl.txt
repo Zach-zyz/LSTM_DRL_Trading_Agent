@@ -1,0 +1,11 @@
+# Use with Python 3.9 or 3.10 (gym 0.21 doesn't build on 3.12)
+setuptools<60
+wheel<0.40
+finrl>=0.3.6
+gym==0.21.0
+stable-baselines3==1.8.0
+torch>=1.11,<2.2
+tensorboard>=2.14.0
+yfinance>=0.2.40
+PyYAML>=6.0
+
