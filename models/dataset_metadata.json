@@ -1,0 +1,87 @@
+{
+  "feature_columns": [
+    "log_return_1",
+    "candle_body",
+    "upper_wick",
+    "lower_wick",
+    "hl_range",
+    "dist_from_sma_20",
+    "rolling_vol_20",
+    "rsi_14",
+    "sma_20",
+    "sma_50",
+    "ema_12",
+    "ema_50",
+    "macd",
+    "macd_signal",
+    "macd_diff",
+    "atr_10",
+    "bb_mavg_20",
+    "bb_hband_20",
+    "bb_lband_20",
+    "bb_wband_20",
+    "bb_pband_20",
+    "roc_12",
+    "hour_sin",
+    "hour_cos",
+    "dow_sin",
+    "dow_cos",
+    "session_asia",
+    "session_europe",
+    "session_us"
+  ],
+  "label_map": {
+    "bearish": 0,
+    "neutral": 1,
+    "bullish": 2
+  },
+  "scaler_method": "standard",
+  "indicator_params": {
+    "rsi": {
+      "window": 14
+    },
+    "sma": {
+      "windows": [
+        20,
+        50
+      ]
+    },
+    "ema": {
+      "windows": [
+        12,
+        50
+      ]
+    },
+    "macd": {
+      "window_fast": 12,
+      "window_slow": 26,
+      "window_sign": 9
+    },
+    "atr": {
+      "window": 10
+    },
+    "bollinger": {
+      "window": 20,
+      "window_dev": 2
+    },
+    "roc": {
+      "window": 12
+    }
+  },
+  "train_date_range": [
+    "2021-01-04 03:05:00+00:00",
+    "2025-03-06 18:20:00+00:00"
+  ],
+  "val_date_range": [
+    "2025-03-07 07:55:00+00:00",
+    "2025-12-14 23:35:00+00:00"
+  ],
+  "test_date_range": [
+    "2025-12-15 12:10:00+00:00",
+    "2026-07-23 16:30:00+00:00"
+  ],
+  "embargo_bars": 150,
+  "lookback_bars": 144,
+  "forecast_bars": 6,
+  "created_at": "2026-07-23T17:27:03.138178+00:00"
+}

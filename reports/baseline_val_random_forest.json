@@ -1,0 +1,42 @@
+{
+  "confusion_matrix": [
+    [
+      391,
+      303,
+      0
+    ],
+    [
+      1111,
+      1149,
+      0
+    ],
+    [
+      23,
+      14,
+      0
+    ]
+  ],
+  "per_class_precision": {
+    "bearish": 0.25639344262295083,
+    "neutral": 0.7837653478854024,
+    "bullish": 0.0
+  },
+  "per_class_recall": {
+    "bearish": 0.5634005763688761,
+    "neutral": 0.5084070796460177,
+    "bullish": 0.0
+  },
+  "per_class_f1": {
+    "bearish": 0.35241099594411895,
+    "neutral": 0.6167471819645732,
+    "bullish": 0.0
+  },
+  "macro_f1": 0.3230527259695641,
+  "balanced_accuracy": 0.35726921867163125,
+  "accuracy": 0.5148779672350384,
+  "support": {
+    "bearish": 694,
+    "neutral": 2260,
+    "bullish": 37
+  }
+}

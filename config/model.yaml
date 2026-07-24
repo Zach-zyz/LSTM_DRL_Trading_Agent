@@ -1,0 +1,118 @@
+symbol: "XAU/USD"
+interval: "5min"
+timezone: "UTC"
+
+data:
+  provider: "twelvedata"
+  # 2021-01-01: ~4-5yr window covering multiple rate-hike/geopolitical/volatility
+  # regimes without pulling in 2015-2020 (stale macro regime, possibly less
+  # representative of current gold market structure). Revisit via Walk-Forward
+  # Validation results (plan section 8) rather than by feel.
+  start_date: "2021-01-01"
+  end_date: null
+  request_max_points: 5000
+  requests_per_minute: 8
+  requests_per_day: 800
+  inter_request_sleep_sec: 8.0
+  raw_dir: "data/raw"
+  processed_dir: "data/processed"
+  features_dir: "data/features"
+
+labeling:
+  lookback_bars: 144
+  forecast_bars: 6
+  target_mode: "fixed_price"      # "fixed_price" | "atr_multiple" (only fixed_price implemented)
+  # trend_delta/opposite_delta are applied symmetrically to both bullish and bearish
+  # scenarios (same reward:risk ratio in both directions). Starting values per
+  # LSTM_GOLD_FOREX_MODEL_PLAN.md section 6.1's example -- tune against real data's
+  # resulting class balance; opposite_delta must stay strictly less than trend_delta.
+  trend_delta: 20
+  opposite_delta: 10
+  boundary_operator: "gte"        # "gte" | "gt"
+  same_bar_ambiguity_rule: "neutral"   # only "neutral" implemented
+  label_map:
+    bearish: 0
+    neutral: 1
+    bullish: 2
+
+features:
+  price:
+    - log_return_1
+    - candle_body
+    - upper_wick
+    - lower_wick
+    - hl_range
+    - dist_from_sma_20
+    - rolling_vol_20
+  indicators:
+    rsi:
+      window: 14
+    sma:
+      windows: [20, 50]
+    ema:
+      windows: [12, 50]
+    macd:
+      window_fast: 12
+      window_slow: 26
+      window_sign: 9
+    atr:
+      window: 10
+    bollinger:
+      window: 20
+      window_dev: 2
+    roc:
+      window: 12
+  time:
+    - hour_sin
+    - hour_cos
+    - dow_sin
+    - dow_cos
+    - session_asia
+    - session_europe
+    - session_us
+
+split:
+  train_ratio: 0.70
+  val_ratio: 0.15
+  test_ratio: 0.15
+  embargo_bars: null   # null => computed at runtime as lookback_bars + forecast_bars
+
+scaling:
+  method: "standard"   # "standard" | "robust"
+
+baselines:
+  random_seed: 42
+  logistic_regression:
+    max_iter: 1000
+    class_weight: "balanced"
+  random_forest:
+    n_estimators: 300
+    max_depth: 8
+    class_weight: "balanced"
+  mlp:
+    hidden_layer_sizes: [64, 32]
+    max_iter: 300
+    early_stopping: true
+
+lstm:
+  random_seed: 42
+  hidden_size: 64
+  num_layers: 1
+  dropout: 0.3   # applied via a separate nn.Dropout after the LSTM output, not nn.LSTM's internal
+                 # recurrent dropout (which is a no-op with num_layers=1 and would warn)
+  batch_size: 64
+  learning_rate: 0.001
+  weight_decay: 0.0001
+  decision_threshold: 0.5   # recorded for a future abstention rule; argmax is used for now
+  loss: "class_weighted"          # "cross_entropy" | "class_weighted" | "focal"
+  class_weight_mode: "sqrt_balanced"   # "inverse_frequency" | "sqrt_balanced" (only used when loss=class_weighted)
+  label_smoothing: 0.02
+  focal_gamma: 2.0                # only used when loss="focal"
+  max_epochs: 50
+  early_stopping_patience: 7
+  early_stopping_metric: "macro_f1"   # "macro_f1" | "balanced_accuracy"
+  history_filename: "lstm_training_history.json"
+
+paths:
+  models_dir: "models"
+  reports_dir: "reports"

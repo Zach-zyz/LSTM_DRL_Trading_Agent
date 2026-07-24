@@ -1,0 +1,15 @@
+pandas
+numpy
+scikit-learn
+ta
+PyYAML
+python-dotenv
+joblib
+pytest
+matplotlib
+pyarrow
+twelvedata
+fastapi>=0.139
+uvicorn[standard]>=0.51
+pydantic>=2
+torch
